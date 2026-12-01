@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在手机上准备人物原图、服装参考图和换装提示词，再交给 ChatGPT 生成。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>AI 换装 · 试衣间</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top"><span class="brand-icon" aria-hidden="true">衣</span>试衣间</a>
+      <a class="guide-link" href="#guide">使用说明</a>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <div class="intro">
+      <h1><span>AI</span> 换装</h1>
+      <p>选好两张图和换装范围，交给 ChatGPT 生成试穿效果。</p>
+    </div>
+
+    <noscript><p class="notice">请启用 JavaScript，以选择图片和准备换装提示词。</p></noscript>
+
+    <div class="workspace">
+      <div class="inputs">
+        <section aria-labelledby="pictures-title">
+          <h2 class="section-title" id="pictures-title">准备图片</h2>
+          <div class="photo-grid">
+            <article class="photo-card" aria-labelledby="person-title">
+              <div class="photo-header">
+                <h3 id="person-title">人物原图</h3>
+                <span class="image-order">第 1 张</span>
+              </div>
+              <p class="photo-description">正面全身照，保存于此浏览器</p>
+              <input id="person-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+              <button class="photo-picker" id="person-pick" type="button" aria-label="选择人物照片">
+                <span class="placeholder" id="person-placeholder">
+                  <span class="photo-icon person-icon" aria-hidden="true"></span>
+                  <span>选择人物照片</span>
+                </span>
+                <img id="person-preview" alt="当前人物原图" hidden>
+              </button>
+              <div class="photo-actions" id="person-actions" hidden>
+                <button class="text-button" id="person-replace" type="button">更换</button>
+                <a class="text-button" id="person-export" download>导出备份</a>
+                <button class="text-button delete-button" id="person-delete" type="button">删除</button>
+              </div>
+              <p class="photo-meta" id="person-meta" hidden></p>
+              <p class="notice" id="person-notice" role="status" hidden></p>
+              <p class="notice" id="storage-notice" role="status" hidden></p>
+            </article>
+
+            <article class="photo-card" aria-labelledby="garment-title">
+              <div class="photo-header">
+                <h3 id="garment-title">服装参考图</h3>
+                <span class="image-order">第 2 张</span>
+              </div>
+              <p class="photo-description">从相册选择商品图或截图</p>
+              <input id="garment-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+              <button class="photo-picker" id="garment-pick" type="button" aria-label="选择服装图片">
+                <span class="placeholder" id="garment-placeholder">
+                  <span class="photo-icon garment-icon" aria-hidden="true"></span>
+                  <span>选择服装图片</span>
+                </span>
+                <img id="garment-preview" alt="当前服装参考图" hidden>
+              </button>
+              <div class="photo-actions" id="garment-actions" hidden>
+                <button class="text-button" id="garment-replace" type="button">重新选择</button>
+              </div>
+              <p class="photo-meta" id="garment-meta" hidden></p>
+              <p class="notice" id="garment-notice" role="status" hidden></p>
+            </article>
+          </div>
+          <p class="format-help">支持 JPG、JPEG、PNG、WebP，保留原始文件。</p>
+        </section>
+
+        <fieldset class="mode-section">
+          <legend class="section-title">选择换装范围</legend>
+          <div class="mode-grid" id="mode-options"></div>
+          <div class="custom-field" id="custom-field" hidden>
+            <label for="custom-request">具体换装要求</label>
+            <textarea id="custom-request" rows="3" placeholder="例如：只把参考图里的颜色和花纹应用到上衣，保留原版型。"></textarea>
+          </div>
+        </fieldset>
+      </div>
+
+      <aside class="handoff" aria-labelledby="handoff-title">
+        <h2 id="handoff-title">交给 ChatGPT</h2>
+        <p class="handoff-ready" id="readiness">请先选择人物原图和服装参考图。</p>
+        <button id="generate" class="button primary" type="button">生成提示词</button>
+        <div id="prompt-panel" class="prompt-panel" hidden>
+          <label for="prompt">完整提示词</label>
+          <textarea id="prompt" rows="7" readonly spellcheck="false"></textarea>
+        </div>
+        <div class="handoff-actions">
+          <button id="share" class="button outline" type="button" disabled>系统分享</button>
+          <button id="copy" class="button outline" type="button" disabled>复制提示词</button>
+        </div>
+        <p id="handoff-status" class="notice" role="status" hidden></p>
+        <p id="share-hint" class="secondary">生成提示词后，可检查系统分享是否可用。</p>
+
+        <details id="manual" class="manual">
+          <summary>手动交接</summary>
+          <ol>
+            <li>导出人物原图，复制上方的完整提示词。</li>
+            <li>在 ChatGPT 开一个新对话，先从文件上传人物原图，再从相册上传服装参考图。</li>
+            <li>检查两张图的顺序，粘贴提示词并发送。</li>
+          </ol>
+          <a class="text-button" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">打开 ChatGPT</a>
+        </details>
+        <p class="privacy">图片留在当前浏览器。主动发送到 ChatGPT 的两张图片会交给 OpenAI，受你的 ChatGPT 账户数据控制和隐私设置约束。</p>
+      </aside>
+    </div>
+
+    <section class="guide" id="guide" aria-labelledby="guide-title">
+      <h2 class="section-title" id="guide-title">使用说明</h2>
+      <ol>
+        <li>首次选择一张光线均匀、面部清晰的正面全身照。导出一份备份，以便清理浏览器数据或换手机后重新设置。</li>
+        <li>从相册选择服装参考图，再选择换装范围。自定义换装时填写具体要求。</li>
+        <li>生成提示词后尝试系统分享。选 ChatGPT 后检查图片顺序和提示词。如果缺少内容，按「手动交接」补齐。</li>
+        <li>每次换装建议开新对话，始终使用同一张人物原图。生成完成后，在 ChatGPT 打开图片并保存到手机相册。</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>
